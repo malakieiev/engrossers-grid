@@ -1,0 +1,1546 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Сетка для каллиграфии — Engrosser’s Script</title>
+  <style>
+    :root {
+      --bg: #efeeeb;
+      --panel: #ffffff;
+      --border: #dfddd7;
+      --text: #1c1b19;
+      --muted: #6f6c66;
+      --accent: #1f4e79;
+      --accent-hover: #173c5e;
+      --warn: #9a5b13;
+      --control-bg: #f6f5f2;
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 18px 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    .group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .group-title {
+      font-size: 11px;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .field-value {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Segmented controls */
+    .seg {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      background: var(--control-bg);
+      padding: 3px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 6px;
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+      white-space: nowrap;
+    }
+
+    .seg button:hover {
+      color: var(--text);
+    }
+
+    .seg button[aria-pressed="true"] {
+      background: #ffffff;
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+
+    /* Quick chips */
+    .chips {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--control-bg);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chip[aria-pressed="true"] {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+
+    input[type="number"] {
+      width: 68px;
+      padding: 4px 7px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 2px 0;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .inline-input {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .inline-input input[type="number"] {
+      width: 100%;
+    }
+
+    .link-btn {
+      border: none;
+      background: none;
+      padding: 0;
+      color: var(--accent);
+      font-size: 11px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* Checkboxes — full row clickable */
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 2px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 13px;
+    }
+
+    .check input {
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .hint.warn {
+      color: var(--warn);
+    }
+
+    /* Actions */
+    .actions {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--control-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: #eae8e2;
+    }
+
+    /* Stage / Preview */
+    .stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 28px;
+      overflow: hidden;
+    }
+
+    .stage-bar {
+      position: absolute;
+      top: 14px;
+      right: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 2;
+    }
+
+    .sheet-meta {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      background: rgba(255,255,255,0.85);
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .paper-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .paper {
+      background: #ffffff;
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.10), 0 1px 4px rgba(0, 0, 0, 0.06);
+      max-height: calc(100vh - 48px);
+      max-width: 100%;
+      aspect-ratio: 210 / 297;
+      display: block;
+    }
+
+    .paper.zoom-row {
+      aspect-ratio: auto;
+      width: min(860px, 100%);
+      height: auto;
+      max-height: 75vh;
+    }
+
+    .mobile-dock {
+      display: none;
+    }
+
+    /* Responsive: iOS Camera-style bottom flow dock */
+    @media (max-width: 860px) {
+      .app {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: 100vw;
+        height: 100dvh;
+        overflow: hidden;
+      }
+      .sidebar {
+        display: none;
+      }
+      .stage {
+        flex: 1 1 auto;
+        min-height: 0;
+        padding: 48px 12px 12px;
+        justify-content: center;
+      }
+      .stage-bar {
+        top: 10px;
+        left: 12px;
+        right: 12px;
+        justify-content: space-between;
+      }
+      .paper {
+        max-height: 100%;
+        max-width: 100%;
+        width: auto;
+        height: auto;
+      }
+      .paper.zoom-row {
+        width: 100%;
+        max-height: 100%;
+      }
+
+      .mobile-dock {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: 100vw;
+        min-width: 0;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-top: 1px solid var(--border);
+        padding-bottom: max(10px, env(safe-area-inset-bottom));
+        z-index: 10;
+        flex-shrink: 0;
+      }
+
+      .mobile-tray {
+        padding: 10px 14px 8px;
+        border-bottom: 1px solid var(--border);
+        background: rgba(246, 245, 242, 0.9);
+      }
+
+      .mobile-tray[hidden] {
+        display: none;
+      }
+
+      .mobile-tray-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .stepper {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 3px;
+      }
+
+      .stepper button {
+        width: 38px;
+        height: 36px;
+        border: none;
+        background: var(--control-bg);
+        color: var(--text);
+        border-radius: 6px;
+        font-size: 18px;
+        font-weight: 500;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .stepper span {
+        min-width: 54px;
+        text-align: center;
+        font-size: 14px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .mobile-pills {
+        display: flex;
+        gap: 8px;
+        width: 100%;
+        min-width: 0;
+        overflow-x: auto;
+        padding: 10px 12px 8px;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .mobile-pills::-webkit-scrollbar {
+        display: none;
+      }
+
+      .pill {
+        flex: 0 0 auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-width: 72px;
+        padding: 6px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--control-bg);
+        color: var(--text);
+        cursor: pointer;
+        gap: 1px;
+      }
+
+      .pill[aria-expanded="true"] {
+        background: var(--text);
+        color: #fff;
+        border-color: var(--text);
+      }
+
+      .pill-k {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        opacity: 0.68;
+      }
+
+      .pill-v {
+        font-size: 13px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .mobile-actions {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+        padding: 2px 12px 0;
+      }
+
+      .mobile-actions .btn-primary,
+      .mobile-actions .btn-secondary {
+        min-height: 44px;
+      }
+
+      .mobile-tray .check {
+        min-height: 36px;
+        font-size: 13px;
+      }
+
+      .mobile-tray .chip {
+        min-height: 38px;
+        min-width: 42px;
+        font-size: 14px;
+      }
+
+      .mobile-tray .seg button {
+        min-height: 38px;
+        font-size: 13px;
+      }
+    }
+
+    /* Print mode: print only the sheet at exact 1:1 scale */
+    @media print {
+      @page {
+        margin: 0;
+      }
+      html, body {
+        background: #fff;
+        height: auto;
+      }
+      .sidebar, .stage-bar, .no-print, .mobile-dock {
+        display: none !important;
+      }
+      .app {
+        display: block;
+        height: auto;
+      }
+      .stage {
+        padding: 0;
+        margin: 0;
+        display: block;
+      }
+      .paper {
+        box-shadow: none;
+        max-height: none;
+        max-width: none;
+        width: 100%;
+        height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <h1 class="app-title">Сетка для каллиграфии</h1>
+
+      <!-- 1. Почерк и геометрия -->
+      <section class="group">
+        <div class="group-title">Почерк и геометрия</div>
+
+        <div class="field">
+          <div class="seg" id="preset-seg" role="group" aria-label="Почерк">
+            <button type="button" data-preset="engrossers">Engrosser’s</button>
+            <button type="button" data-preset="copperplate">Copperplate</button>
+            <button type="button" data-preset="spencerian">Spencerian</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <span class="field-label">Высота строчных (мм)</span>
+            <input type="number" id="xHeightInput" min="2" max="15" step="0.5" />
+          </div>
+          <div class="chips" id="xHeightChips">
+            <button type="button" class="chip" data-x="3">3</button>
+            <button type="button" class="chip" data-x="4">4</button>
+            <button type="button" class="chip" data-x="5">5</button>
+            <button type="button" class="chip" data-x="6">6</button>
+            <button type="button" class="chip" data-x="8">8</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <span class="field-label">Пропорции</span>
+          </div>
+          <div class="seg" id="ratio-seg" role="group" aria-label="Пропорции">
+            <button type="button" data-ratio="2:1:2">2:1:2</button>
+            <button type="button" data-ratio="3:1:3">3:1:3</button>
+            <button type="button" data-ratio="3:2:3">3:2:3</button>
+            <button type="button" data-ratio="1:1:1">1:1:1</button>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="field">
+            <span class="field-label">Угол (°)</span>
+            <div class="inline-input">
+              <input type="number" id="slantDegInput" min="35" max="85" step="1" />
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-row">
+              <span class="field-label">Шаг (мм)</span>
+              <button type="button" class="link-btn" id="resetStepBtn" hidden>авто</button>
+            </div>
+            <div class="inline-input">
+              <input type="number" id="slantStepInput" min="4" max="30" step="0.5" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Ориентиры и яркость -->
+      <section class="group">
+        <div class="group-title">Ориентиры и яркость</div>
+
+        <label class="check">
+          <input type="checkbox" id="showHalfZones" />
+          <span>Половина выносных (высота t, d)</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="showPTop" />
+          <span>Верх буквы p (+0.5× над строкой)</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="showPDeep" />
+          <span>Низ буквы p (−1.5× под строкой)</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="showGuidesLetters" />
+          <span>Показать буквы t, p, h на экране</span>
+        </label>
+
+        <div class="field">
+          <div class="field-row">
+            <span class="field-label">Яркость линий при печати</span>
+            <span class="field-value" id="grayLabel">75%</span>
+          </div>
+          <input type="range" id="grayInput" min="50" max="92" step="1" />
+        </div>
+      </section>
+
+      <!-- 3. Лист и печать -->
+      <section class="group">
+        <div class="group-title">Лист</div>
+
+        <div class="field">
+          <div class="seg" id="format-seg" role="group" aria-label="Формат листа">
+            <button type="button" data-format="A4">A4 (210×297)</button>
+            <button type="button" data-format="Letter">Letter</button>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="field">
+            <span class="field-label">Поля (мм)</span>
+            <input type="number" id="marginInput" min="0" max="30" step="1" />
+          </div>
+          <div class="field">
+            <span class="field-label">Зазор строк (мм)</span>
+            <input type="number" id="gapInput" min="0" max="15" step="0.5" />
+          </div>
+        </div>
+        <div class="hint warn" id="marginWarn" hidden>
+          Поля меньше 5 мм многие принтеры обрезают.
+        </div>
+      </section>
+
+      <div class="actions">
+        <div class="btn-row">
+          <button type="button" class="btn-primary" id="downloadBtn">Скачать PDF</button>
+          <button type="button" class="btn-secondary" id="printBtn">Печать</button>
+        </div>
+        <div class="hint">При печати выберите масштаб 100%, чтобы миллиметры сохранились точно.</div>
+      </div>
+    </aside>
+
+    <main class="stage">
+      <div class="stage-bar">
+        <span class="sheet-meta" id="sheetMeta">10 строк · 25 мм</span>
+        <div class="seg" id="zoom-seg" role="group" aria-label="Масштаб просмотра">
+          <button type="button" data-zoom="page" aria-pressed="true">Весь лист</button>
+          <button type="button" data-zoom="row" aria-pressed="false">1 строка крупно</button>
+        </div>
+      </div>
+      <div class="paper-wrap">
+        <svg id="previewSvg" class="paper" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+    </main>
+
+    <!-- Mobile iOS Camera-style bottom flow dock -->
+    <div class="mobile-dock" id="mobileDock">
+      <div class="mobile-tray" id="mobileTray" hidden></div>
+      <div class="mobile-pills" id="mobilePills" role="tablist" aria-label="Параметры сетки"></div>
+      <div class="mobile-actions">
+        <button type="button" class="btn-primary" id="mobileDownloadBtn">Скачать PDF</button>
+        <button type="button" class="btn-secondary" id="mobileShareBtn">Поделиться</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MM_TO_PT = 72.0 / 25.4;
+    const STORAGE_KEY = "engrossers_grid_v1";
+
+    const PAGE_FORMATS = {
+      A4: { w: 210, h: 297 },
+      Letter: { w: 215.9, h: 279.4 },
+    };
+
+    const PRESETS = {
+      engrossers: {
+        xHeight: 5,
+        ratio: "2:1:2",
+        slantDeg: 55,
+        showHalfZones: true,
+        showPTop: true,
+        showPDeep: true,
+      },
+      copperplate: {
+        xHeight: 5,
+        ratio: "2:1:2",
+        slantDeg: 55,
+        showHalfZones: true,
+        showPTop: false,
+        showPDeep: false,
+      },
+      spencerian: {
+        xHeight: 4,
+        ratio: "3:1:3",
+        slantDeg: 52,
+        showHalfZones: true,
+        showPTop: false,
+        showPDeep: false,
+      },
+    };
+
+    const DEFAULT_STATE = {
+      preset: "engrossers",
+      format: "A4",
+      xHeight: 5,
+      ratio: "2:1:2",
+      slantDeg: 55,
+      slantStep: 10,
+      customStep: false,
+      showHalfZones: true,
+      showPTop: true,
+      showPDeep: true,
+      showGuidesLetters: true,
+      grayPct: 75,
+      margin: 10,
+      rowGap: 3,
+      zoom: "page",
+    };
+
+    let state = loadInitialState();
+
+    function loadInitialState() {
+      const merged = { ...DEFAULT_STATE };
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) Object.assign(merged, JSON.parse(saved));
+      } catch (_) {}
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.has("x")) merged.xHeight = clampNum(params.get("x"), 2, 15, merged.xHeight);
+      if (params.has("r") && ["2:1:2", "3:1:3", "3:2:3", "1:1:1"].includes(params.get("r"))) {
+        merged.ratio = params.get("r");
+      }
+      if (params.has("a")) merged.slantDeg = clampNum(params.get("a"), 35, 85, merged.slantDeg);
+      if (params.has("s")) {
+        merged.slantStep = clampNum(params.get("s"), 4, 30, merged.slantStep);
+        merged.customStep = true;
+      }
+      if (params.has("g")) merged.grayPct = clampNum(params.get("g"), 50, 92, merged.grayPct);
+      if (params.has("m")) merged.margin = clampNum(params.get("m"), 0, 30, merged.margin);
+      if (params.has("gap")) merged.rowGap = clampNum(params.get("gap"), 0, 15, merged.rowGap);
+      if (params.has("f") && PAGE_FORMATS[params.get("f")]) merged.format = params.get("f");
+      return merged;
+    }
+
+    function clampNum(val, min, max, fallback) {
+      const n = parseFloat(val);
+      if (!Number.isFinite(n)) return fallback;
+      return Math.min(max, Math.max(min, n));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+
+      const p = new URLSearchParams();
+      p.set("f", state.format);
+      p.set("x", state.xHeight);
+      p.set("r", state.ratio);
+      p.set("a", state.slantDeg);
+      if (state.customStep) p.set("s", state.slantStep);
+      p.set("g", state.grayPct);
+      p.set("m", state.margin);
+      p.set("gap", state.rowGap);
+      history.replaceState(null, "", "?" + p.toString());
+    }
+
+    function computeGeometry() {
+      const page = PAGE_FORMATS[state.format];
+      const [ascR, xR, descR] = state.ratio.split(":").map(Number);
+      const unitMm = state.xHeight / xR;
+      const ascMm = ascR * unitMm;
+      const xMm = state.xHeight;
+      const descMm = descR * unitMm;
+      const rowH = ascMm + xMm + descMm;
+
+      const availH = Math.max(rowH, page.h - 2 * state.margin);
+      const numRows = Math.max(1, Math.floor((availH + state.rowGap) / (rowH + state.rowGap)));
+      const totalGridH = numRows * rowH + (numRows - 1) * state.rowGap;
+      const topMargin = (page.h - totalGridH) / 2;
+      const leftMargin = state.margin;
+      const gridW = Math.max(20, page.w - 2 * state.margin);
+
+      return {
+        pageW: page.w,
+        pageH: page.h,
+        unitMm,
+        ascMm,
+        xMm,
+        descMm,
+        rowH,
+        numRows,
+        topMargin,
+        leftMargin,
+        gridW,
+      };
+    }
+
+    function clipLine(x0, y0, x1, y1, xmin, ymin, xmax, ymax) {
+      const dx = x1 - x0;
+      const dy = y1 - y0;
+      let t0 = 0;
+      let t1 = 1;
+      const checks = [
+        [-dx, x0 - xmin],
+        [dx, xmax - x0],
+        [-dy, y0 - ymin],
+        [dy, ymax - y0],
+      ];
+      for (const [p, q] of checks) {
+        if (p === 0) {
+          if (q < 0) return null;
+        } else {
+          const r = q / p;
+          if (p < 0) {
+            if (r > t1) return null;
+            if (r > t0) t0 = r;
+          } else {
+            if (r < t0) return null;
+            if (r < t1) t1 = r;
+          }
+        }
+      }
+      return [x0 + t0 * dx, y0 + t0 * dy, x0 + t1 * dx, y0 + t1 * dy];
+    }
+
+    function tonePalette() {
+      const base = state.grayPct / 100;
+      return {
+        waistBase: Math.max(0.1, +(base - 0.03).toFixed(2)),
+        otherHoriz: +base.toFixed(2),
+        slant: Math.min(0.95, +(base + 0.05).toFixed(2)),
+      };
+    }
+
+    function grayToCss(g) {
+      const v = Math.round(g * 255);
+      return `rgb(${v},${v},${v})`;
+    }
+
+    function renderPreview() {
+      const g = computeGeometry();
+      const tones = tonePalette();
+      const svg = document.getElementById("previewSvg");
+      const tanSlant = Math.tan((state.slantDeg * Math.PI) / 180);
+      const dxFull = g.rowH / tanSlant;
+
+      const xLeft = g.leftMargin;
+      const xRight = g.leftMargin + g.gridW;
+
+      const rowsToShow = state.zoom === "row" ? 1 : g.numRows;
+      if (state.zoom === "row") {
+        svg.classList.add("zoom-row");
+        const pad = 4;
+        const y0 = g.topMargin - pad;
+        const h = g.rowH + pad * 2;
+        svg.setAttribute("viewBox", `${xLeft - pad} ${y0} ${g.gridW + pad * 2} ${h}`);
+      } else {
+        svg.classList.remove("zoom-row");
+        svg.style.aspectRatio = `${g.pageW} / ${g.pageH}`;
+        svg.setAttribute("viewBox", `0 0 ${g.pageW} ${g.pageH}`);
+      }
+
+      const parts = [];
+      for (let row = 0; row < rowsToShow; row++) {
+        const yTop = g.topMargin + row * (g.rowH + state.rowGap);
+        const yWaist = yTop + g.ascMm;
+        const yBase = yWaist + g.xMm;
+        const yBottom = yTop + g.rowH;
+
+        // Slant lines (note: in SVG y increases downwards, so bottom-left to top-right)
+        const startX = xLeft - dxFull;
+        const kStart = Math.floor(startX / state.slantStep);
+        const kEnd = Math.ceil(xRight / state.slantStep);
+        for (let k = kStart; k <= kEnd; k++) {
+          const xb = k * state.slantStep;
+          const xt = xb + dxFull;
+          const c = clipLine(xb, yBottom, xt, yTop, xLeft, yTop, xRight, yBottom);
+          if (c) {
+            parts.push(
+              `<line x1="${c[0].toFixed(2)}" y1="${c[1].toFixed(2)}" x2="${c[2].toFixed(2)}" y2="${c[3].toFixed(2)}" stroke="${grayToCss(tones.slant)}" stroke-width="0.12" />`
+            );
+          }
+        }
+
+        // Half-zone dashed lines (1 unit above waist & 1 unit below base)
+        if (state.showHalfZones) {
+          for (const yDash of [yWaist - g.unitMm, yBase + g.unitMm]) {
+            if (yDash > yTop + 0.2 && yDash < yBottom - 0.2) {
+              parts.push(
+                `<line x1="${xLeft}" y1="${yDash.toFixed(2)}" x2="${xRight}" y2="${yDash.toFixed(2)}" stroke="${grayToCss(tones.otherHoriz)}" stroke-width="0.14" stroke-dasharray="0.9 0.9" />`
+              );
+            }
+          }
+        }
+
+        // p top (+0.5x above waist)
+        if (state.showPTop) {
+          const yPTop = yWaist - 0.5 * g.unitMm;
+          if (yPTop > yTop + 0.2) {
+            parts.push(
+              `<line x1="${xLeft}" y1="${yPTop.toFixed(2)}" x2="${xRight}" y2="${yPTop.toFixed(2)}" stroke="${grayToCss(tones.otherHoriz)}" stroke-width="0.13" stroke-dasharray="0.3 1.0" />`
+            );
+          }
+        }
+
+        // p deep (-1.5x below base)
+        if (state.showPDeep) {
+          const yPDeep = yBase + 1.5 * g.unitMm;
+          if (yPDeep < yBottom - 0.2) {
+            parts.push(
+              `<line x1="${xLeft}" y1="${yPDeep.toFixed(2)}" x2="${xRight}" y2="${yPDeep.toFixed(2)}" stroke="${grayToCss(tones.otherHoriz)}" stroke-width="0.13" stroke-dasharray="0.3 1.0" />`
+            );
+          }
+        }
+
+        // Outer solid lines
+        for (const yOuter of [yTop, yBottom]) {
+          parts.push(
+            `<line x1="${xLeft}" y1="${yOuter.toFixed(2)}" x2="${xRight}" y2="${yOuter.toFixed(2)}" stroke="${grayToCss(tones.otherHoriz)}" stroke-width="0.14" />`
+          );
+        }
+
+        // Waist & baseline
+        for (const yInner of [yWaist, yBase]) {
+          parts.push(
+            `<line x1="${xLeft}" y1="${yInner.toFixed(2)}" x2="${xRight}" y2="${yInner.toFixed(2)}" stroke="${grayToCss(tones.waistBase)}" stroke-width="0.16" />`
+          );
+        }
+
+        // Screen-only signal letters on row 0 (never exported to PDF)
+        if (row === 0 && state.showGuidesLetters) {
+          const shift = (y) => (yBase - y) / tanSlant;
+          const xH = xLeft + 6;
+          const xT = xLeft + 18;
+          const xP = xLeft + 30;
+          const ghostColor = "rgba(31, 78, 121, 0.35)";
+
+          // Simple schematic stems along the slant so users immediately see what each line marks
+          // h stem (baseline to ascender top)
+          parts.push(
+            `<line class="no-print" x1="${xH}" y1="${yBase}" x2="${(xH + shift(yTop)).toFixed(2)}" y2="${yTop}" stroke="${ghostColor}" stroke-width="0.65" stroke-linecap="round" />`
+          );
+          parts.push(
+            `<text class="no-print" x="${xH - 1.5}" y="${yBottom - 1.5}" font-size="2.6" fill="rgba(31,78,121,0.6)">h</text>`
+          );
+
+          // t stem (baseline to +1 unit above waist)
+          const yTEnd = state.showHalfZones ? yWaist - g.unitMm : yTop;
+          parts.push(
+            `<line class="no-print" x1="${xT}" y1="${yBase}" x2="${(xT + shift(yTEnd)).toFixed(2)}" y2="${yTEnd}" stroke="${ghostColor}" stroke-width="0.65" stroke-linecap="round" />`
+          );
+          parts.push(
+            `<text class="no-print" x="${xT - 1.2}" y="${yBottom - 1.5}" font-size="2.6" fill="rgba(31,78,121,0.6)">t</text>`
+          );
+
+          // p stem (+0.5x above waist down to -1.5x below base)
+          const yPStart = state.showPTop ? yWaist - 0.5 * g.unitMm : yWaist;
+          const yPEnd = state.showPDeep ? yBase + 1.5 * g.unitMm : yBase + g.unitMm;
+          parts.push(
+            `<line class="no-print" x1="${(xP + shift(yPEnd)).toFixed(2)}" y1="${yPEnd}" x2="${(xP + shift(yPStart)).toFixed(2)}" y2="${yPStart}" stroke="${ghostColor}" stroke-width="0.65" stroke-linecap="round" />`
+          );
+          parts.push(
+            `<text class="no-print" x="${xP + 1.2}" y="${yBottom - 1.5}" font-size="2.6" fill="rgba(31,78,121,0.6)">p</text>`
+          );
+        }
+      }
+
+      svg.innerHTML = parts.join("");
+      document.getElementById("sheetMeta").textContent = `${g.numRows} строк · ${+g.rowH.toFixed(1)} мм`;
+    }
+
+    function pt(mm) {
+      return (mm * MM_TO_PT).toFixed(3);
+    }
+
+    function buildPdfBytes() {
+      const g = computeGeometry();
+      const tones = tonePalette();
+      const tanSlant = Math.tan((state.slantDeg * Math.PI) / 180);
+      const dxFull = g.rowH / tanSlant;
+      const xLeft = g.leftMargin;
+      const xRight = g.leftMargin + g.gridW;
+
+      const ops = [];
+      for (let row = 0; row < g.numRows; row++) {
+        // PDF y-axis goes up from bottom
+        const yTop = g.pageH - g.topMargin - row * (g.rowH + g.rowGap);
+        const yWaist = yTop - g.ascMm;
+        const yBase = yWaist - g.xMm;
+        const yBottom = yTop - g.rowH;
+
+        // 1. Slant lines
+        ops.push("q", `${tones.slant} G`, "0.30 w", "[] 0 d");
+        const startX = xLeft - dxFull;
+        const kStart = Math.floor(startX / state.slantStep);
+        const kEnd = Math.ceil(xRight / state.slantStep);
+        for (let k = kStart; k <= kEnd; k++) {
+          const xb = k * state.slantStep;
+          const xt = xb + dxFull;
+          const c = clipLine(xb, yBottom, xt, yTop, xLeft, yBottom, xRight, yTop);
+          if (c) {
+            ops.push(`${pt(c[0])} ${pt(c[1])} m ${pt(c[2])} ${pt(c[3])} l S`);
+          }
+        }
+        ops.push("Q");
+
+        // 2. Half-zone dashed lines
+        if (state.showHalfZones) {
+          ops.push("q", `${tones.otherHoriz} G`, "0.35 w", "[2.5 2.5] 0 d");
+          for (const yDash of [yWaist + g.unitMm, yBase - g.unitMm]) {
+            if (yDash < yTop - 0.2 && yDash > yBottom + 0.2) {
+              ops.push(`${pt(xLeft)} ${pt(yDash)} m ${pt(xRight)} ${pt(yDash)} l S`);
+            }
+          }
+          ops.push("Q");
+        }
+
+        // 2b. Fine dotted lines for p
+        if (state.showPTop || state.showPDeep) {
+          ops.push("q", `${tones.otherHoriz} G`, "0.32 w", "[0.8 2.8] 0 d");
+          if (state.showPTop) {
+            const yPTop = yWaist + 0.5 * g.unitMm;
+            if (yPTop < yTop - 0.2) ops.push(`${pt(xLeft)} ${pt(yPTop)} m ${pt(xRight)} ${pt(yPTop)} l S`);
+          }
+          if (state.showPDeep) {
+            const yPDeep = yBase - 1.5 * g.unitMm;
+            if (yPDeep > yBottom + 0.2) ops.push(`${pt(xLeft)} ${pt(yPDeep)} m ${pt(xRight)} ${pt(yPDeep)} l S`);
+          }
+          ops.push("Q");
+        }
+
+        // 3. Outer solid lines
+        ops.push("q", `${tones.otherHoriz} G`, "0.35 w", "[] 0 d");
+        for (const yOuter of [yTop, yBottom]) {
+          ops.push(`${pt(xLeft)} ${pt(yOuter)} m ${pt(xRight)} ${pt(yOuter)} l S`);
+        }
+        ops.push("Q");
+
+        // 4. Waist & baseline (3% darker)
+        ops.push("q", `${tones.waistBase} G`, "0.35 w", "[] 0 d");
+        for (const yInner of [yWaist, yBase]) {
+          ops.push(`${pt(xLeft)} ${pt(yInner)} m ${pt(xRight)} ${pt(yInner)} l S`);
+        }
+        ops.push("Q");
+      }
+
+      const stream = ops.join("\n") + "\n";
+      const objs = [
+        "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
+        "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
+        `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pt(g.pageW)} ${pt(g.pageH)}] /Contents 4 0 R >>\nendobj\n`,
+        `4 0 obj\n<< /Length ${stream.length} >>\nstream\n${stream}endstream\nendobj\n`,
+      ];
+
+      let pdf = "%PDF-1.4\n";
+      const offsets = [];
+      for (const obj of objs) {
+        offsets.push(pdf.length);
+        pdf += obj;
+      }
+      const xrefOffset = pdf.length;
+      pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+      for (const off of offsets) {
+        pdf += String(off).padStart(10, "0") + " 00000 n \n";
+      }
+      pdf += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`;
+      return new TextEncoder().encode(pdf);
+    }
+
+    function syncUi() {
+      document.querySelectorAll("#preset-seg button").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.preset === state.preset));
+      });
+      document.querySelectorAll("#ratio-seg button").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.ratio === state.ratio));
+      });
+      document.querySelectorAll("#format-seg button").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.format === state.format));
+      });
+      document.querySelectorAll("#zoom-seg button").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.zoom === state.zoom));
+      });
+      document.querySelectorAll("#xHeightChips button").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(Number(btn.dataset.x) === state.xHeight));
+      });
+
+      document.getElementById("xHeightInput").value = state.xHeight;
+      document.getElementById("slantDegInput").value = state.slantDeg;
+      document.getElementById("slantStepInput").value = state.slantStep;
+      document.getElementById("resetStepBtn").hidden = !state.customStep;
+
+      document.getElementById("showHalfZones").checked = state.showHalfZones;
+      document.getElementById("showPTop").checked = state.showPTop;
+      document.getElementById("showPDeep").checked = state.showPDeep;
+      document.getElementById("showGuidesLetters").checked = state.showGuidesLetters;
+
+      document.getElementById("grayInput").value = state.grayPct;
+      document.getElementById("grayLabel").textContent = `${state.grayPct}%`;
+
+      document.getElementById("marginInput").value = state.margin;
+      document.getElementById("gapInput").value = state.rowGap;
+      document.getElementById("marginWarn").hidden = state.margin >= 5;
+
+      renderPreview();
+      saveState();
+    }
+
+    // Event wiring
+    document.getElementById("preset-seg").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-preset]");
+      if (!btn) return;
+      const p = PRESETS[btn.dataset.preset];
+      state.preset = btn.dataset.preset;
+      Object.assign(state, p);
+      if (!state.customStep) state.slantStep = +(state.xHeight * 2).toFixed(1);
+      syncUi();
+    });
+
+    document.getElementById("xHeightChips").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-x]");
+      if (!btn) return;
+      state.xHeight = Number(btn.dataset.x);
+      if (!state.customStep) state.slantStep = +(state.xHeight * 2).toFixed(1);
+      syncUi();
+    });
+
+    document.getElementById("xHeightInput").addEventListener("input", (e) => {
+      const v = parseFloat(e.target.value);
+      if (!Number.isFinite(v) || v < 2 || v > 15) return;
+      state.xHeight = v;
+      if (!state.customStep) state.slantStep = +(state.xHeight * 2).toFixed(1);
+      syncUi();
+    });
+
+    document.getElementById("ratio-seg").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-ratio]");
+      if (!btn) return;
+      state.ratio = btn.dataset.ratio;
+      state.preset = "custom";
+      syncUi();
+    });
+
+    document.getElementById("slantDegInput").addEventListener("input", (e) => {
+      const v = parseFloat(e.target.value);
+      if (!Number.isFinite(v) || v < 35 || v > 85) return;
+      state.slantDeg = v;
+      state.preset = "custom";
+      syncUi();
+    });
+
+    document.getElementById("slantStepInput").addEventListener("input", (e) => {
+      const v = parseFloat(e.target.value);
+      if (!Number.isFinite(v) || v < 4 || v > 30) return;
+      state.slantStep = v;
+      state.customStep = true;
+      syncUi();
+    });
+
+    document.getElementById("resetStepBtn").addEventListener("click", () => {
+      state.customStep = false;
+      state.slantStep = +(state.xHeight * 2).toFixed(1);
+      syncUi();
+    });
+
+    for (const id of ["showHalfZones", "showPTop", "showPDeep", "showGuidesLetters"]) {
+      document.getElementById(id).addEventListener("change", (e) => {
+        state[id] = e.target.checked;
+        syncUi();
+      });
+    }
+
+    document.getElementById("grayInput").addEventListener("input", (e) => {
+      state.grayPct = Number(e.target.value);
+      syncUi();
+    });
+
+    document.getElementById("format-seg").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-format]");
+      if (!btn) return;
+      state.format = btn.dataset.format;
+      syncUi();
+    });
+
+    document.getElementById("marginInput").addEventListener("input", (e) => {
+      const v = parseFloat(e.target.value);
+      if (!Number.isFinite(v) || v < 0 || v > 30) return;
+      state.margin = v;
+      syncUi();
+    });
+
+    document.getElementById("gapInput").addEventListener("input", (e) => {
+      const v = parseFloat(e.target.value);
+      if (!Number.isFinite(v) || v < 0 || v > 15) return;
+      state.rowGap = v;
+      syncUi();
+    });
+
+    document.getElementById("zoom-seg").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-zoom]");
+      if (!btn) return;
+      state.zoom = btn.dataset.zoom;
+      syncUi();
+    });
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      const bytes = buildPdfBytes();
+      const blob = new Blob([bytes], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `grid_${state.format.toLowerCase()}_${state.xHeight}mm_${state.ratio.replace(/:/g, "-")}_${state.slantDeg}deg.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    });
+
+    document.getElementById("printBtn").addEventListener("click", () => {
+      const prevZoom = state.zoom;
+      if (prevZoom !== "page") {
+        state.zoom = "page";
+        renderPreview();
+      }
+      window.print();
+      if (prevZoom !== "page") {
+        state.zoom = prevZoom;
+        renderPreview();
+      }
+    });
+
+    // Quasimode: hold Space to inspect one row up close (when not typing in an input)
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && !["INPUT", "BUTTON"].includes(document.activeElement.tagName)) {
+        e.preventDefault();
+        if (state.zoom !== "row") {
+          state.zoom = "row";
+          syncUi();
+        }
+      }
+    });
+    window.addEventListener("keyup", (e) => {
+      if (e.code === "Space" && !["INPUT", "BUTTON"].includes(document.activeElement.tagName)) {
+        if (state.zoom === "row") {
+          state.zoom = "page";
+          syncUi();
+        }
+      }
+    });
+
+    // --- Mobile iOS Camera-style dock ---
+    let activeMobileTab = null;
+
+    function getMobilePills() {
+      const presetNames = { engrossers: "Engrosser’s", copperplate: "Copperplate", spencerian: "Spencerian", custom: "Свой" };
+      const gCount = [state.showHalfZones && "t", (state.showPTop || state.showPDeep) && "p"].filter(Boolean).join(", ") || "нет";
+      return [
+        { id: "preset", k: "Почерк", v: presetNames[state.preset] || "Свой" },
+        { id: "xHeight", k: "Строка", v: `${state.xHeight} мм` },
+        { id: "ratio", k: "Пропорции", v: state.ratio },
+        { id: "slant", k: "Угол", v: `${state.slantDeg}°` },
+        { id: "step", k: "Шаг", v: `${state.slantStep} мм` },
+        { id: "guides", k: "Ориентиры", v: gCount },
+        { id: "gray", k: "Яркость", v: `${state.grayPct}%` },
+        { id: "sheet", k: "Лист", v: `${state.format} · ${state.margin}` },
+      ];
+    }
+
+    function renderMobileDock() {
+      const pillsEl = document.getElementById("mobilePills");
+      const trayEl = document.getElementById("mobileTray");
+      if (!pillsEl || !trayEl) return;
+
+      pillsEl.innerHTML = getMobilePills()
+        .map(
+          (p) =>
+            `<button type="button" class="pill" data-tab="${p.id}" aria-expanded="${activeMobileTab === p.id}">
+              <span class="pill-k">${p.k}</span>
+              <span class="pill-v">${p.v}</span>
+            </button>`
+        )
+        .join("");
+
+      if (!activeMobileTab) {
+        trayEl.hidden = true;
+        trayEl.innerHTML = "";
+        return;
+      }
+
+      trayEl.hidden = false;
+      if (activeMobileTab === "preset") {
+        trayEl.innerHTML = `<div class="seg" data-m-preset>
+          <button type="button" data-val="engrossers" aria-pressed="${state.preset === "engrossers"}">Engrosser’s</button>
+          <button type="button" data-val="copperplate" aria-pressed="${state.preset === "copperplate"}">Copperplate</button>
+          <button type="button" data-val="spencerian" aria-pressed="${state.preset === "spencerian"}">Spencerian</button>
+        </div>`;
+      } else if (activeMobileTab === "xHeight") {
+        trayEl.innerHTML = `<div class="mobile-tray-row">
+          <div class="chips" data-m-xchips>
+            ${[3, 4, 5, 6, 8].map((v) => `<button type="button" class="chip" data-val="${v}" aria-pressed="${state.xHeight === v}">${v}</button>`).join("")}
+          </div>
+          <div class="stepper">
+            <button type="button" data-step="xHeight" data-delta="-0.5">−</button>
+            <span>${state.xHeight} мм</span>
+            <button type="button" data-step="xHeight" data-delta="0.5">+</button>
+          </div>
+        </div>`;
+      } else if (activeMobileTab === "ratio") {
+        trayEl.innerHTML = `<div class="seg" data-m-ratio>
+          ${["2:1:2", "3:1:3", "3:2:3", "1:1:1"].map((r) => `<button type="button" data-val="${r}" aria-pressed="${state.ratio === r}">${r}</button>`).join("")}
+        </div>`;
+      } else if (activeMobileTab === "slant") {
+        trayEl.innerHTML = `<div class="mobile-tray-row">
+          <div class="chips" data-m-achips>
+            ${[52, 55, 60].map((a) => `<button type="button" class="chip" data-val="${a}" aria-pressed="${state.slantDeg === a}">${a}°</button>`).join("")}
+          </div>
+          <div class="stepper">
+            <button type="button" data-step="slantDeg" data-delta="-1">−</button>
+            <span>${state.slantDeg}°</span>
+            <button type="button" data-step="slantDeg" data-delta="1">+</button>
+          </div>
+        </div>`;
+      } else if (activeMobileTab === "step") {
+        trayEl.innerHTML = `<div class="mobile-tray-row">
+          <span class="field-label">Шаг наклонных ${state.customStep ? '<button type="button" class="link-btn" id="mResetStep">авто</button>' : "(авто)"}</span>
+          <div class="stepper">
+            <button type="button" data-step="slantStep" data-delta="-0.5">−</button>
+            <span>${state.slantStep} мм</span>
+            <button type="button" data-step="slantStep" data-delta="0.5">+</button>
+          </div>
+        </div>`;
+      } else if (activeMobileTab === "guides") {
+        trayEl.innerHTML = `<div class="mobile-tray-row">
+          <label class="check"><input type="checkbox" data-m-chk="showHalfZones" ${state.showHalfZones ? "checked" : ""}/><span>t, d (1/2)</span></label>
+          <label class="check"><input type="checkbox" data-m-chk="showPTop" ${state.showPTop ? "checked" : ""}/><span>верх p</span></label>
+          <label class="check"><input type="checkbox" data-m-chk="showPDeep" ${state.showPDeep ? "checked" : ""}/><span>низ p</span></label>
+          <label class="check"><input type="checkbox" data-m-chk="showGuidesLetters" ${state.showGuidesLetters ? "checked" : ""}/><span>буквы</span></label>
+        </div>`;
+      } else if (activeMobileTab === "gray") {
+        trayEl.innerHTML = `<div class="field">
+          <div class="field-row">
+            <span class="field-label">Яркость при печати</span>
+            <span class="field-value">${state.grayPct}%</span>
+          </div>
+          <input type="range" id="mGrayRange" min="50" max="92" step="1" value="${state.grayPct}" />
+        </div>`;
+      } else if (activeMobileTab === "sheet") {
+        trayEl.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="seg" data-m-format>
+            <button type="button" data-val="A4" aria-pressed="${state.format === "A4"}">A4 (210×297)</button>
+            <button type="button" data-val="Letter" aria-pressed="${state.format === "Letter"}">Letter</button>
+          </div>
+          <div class="mobile-tray-row">
+            <div class="stepper">
+              <button type="button" data-step="margin" data-delta="-1">−</button>
+              <span>Поля ${state.margin}</span>
+              <button type="button" data-step="margin" data-delta="1">+</button>
+            </div>
+            <div class="stepper">
+              <button type="button" data-step="rowGap" data-delta="-0.5">−</button>
+              <span>Зазор ${state.rowGap}</span>
+              <button type="button" data-step="rowGap" data-delta="0.5">+</button>
+            </div>
+          </div>
+          ${state.margin < 5 ? '<div class="hint warn">Поля меньше 5 мм многие принтеры обрезают.</div>' : ""}
+        </div>`;
+      }
+    }
+
+    document.getElementById("mobilePills").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-tab]");
+      if (!btn) return;
+      const tab = btn.dataset.tab;
+      activeMobileTab = activeMobileTab === tab ? null : tab;
+      renderMobileDock();
+    });
+
+    document.getElementById("mobileTray").addEventListener("click", (e) => {
+      const presetBtn = e.target.closest("[data-m-preset] button[data-val]");
+      if (presetBtn) {
+        const key = presetBtn.dataset.val;
+        state.preset = key;
+        Object.assign(state, PRESETS[key]);
+        if (!state.customStep) state.slantStep = +(state.xHeight * 2).toFixed(1);
+        syncUi();
+        return;
+      }
+
+      const xBtn = e.target.closest("[data-m-xchips] button[data-val]");
+      if (xBtn) {
+        state.xHeight = Number(xBtn.dataset.val);
+        if (!state.customStep) state.slantStep = +(state.xHeight * 2).toFixed(1);
+        syncUi();
+        return;
+      }
+
+      const aBtn = e.target.closest("[data-m-achips] button[data-val]");
+      if (aBtn) {
+        state.slantDeg = Number(aBtn.dataset.val);
+        state.preset = "custom";
+        syncUi();
+        return;
+      }
+
+      const rBtn = e.target.closest("[data-m-ratio] button[data-val]");
+      if (rBtn) {
+        state.ratio = rBtn.dataset.val;
+        state.preset = "custom";
+        syncUi();
+        return;
+      }
+
+      const fBtn = e.target.closest("[data-m-format] button[data-val]");
+      if (fBtn) {
+        state.format = fBtn.dataset.val;
+        syncUi();
+        return;
+      }
+
+      if (e.target.id === "mResetStep") {
+        state.customStep = false;
+        state.slantStep = +(state.xHeight * 2).toFixed(1);
+        syncUi();
+        return;
+      }
+
+      const stepBtn = e.target.closest("button[data-step]");
+      if (stepBtn) {
+        const key = stepBtn.dataset.step;
+        const delta = parseFloat(stepBtn.dataset.delta);
+        const limits = {
+          xHeight: [2, 15],
+          slantDeg: [35, 85],
+          slantStep: [4, 30],
+          margin: [0, 30],
+          rowGap: [0, 15],
+        };
+        const [min, max] = limits[key];
+        state[key] = +Math.min(max, Math.max(min, state[key] + delta)).toFixed(1);
+        if (key === "xHeight" && !state.customStep) state.slantStep = +(state.xHeight * 2).toFixed(1);
+        if (key === "slantStep") state.customStep = true;
+        if (key === "slantDeg") state.preset = "custom";
+        syncUi();
+      }
+    });
+
+    document.getElementById("mobileTray").addEventListener("change", (e) => {
+      const chk = e.target.closest("input[data-m-chk]");
+      if (chk) {
+        state[chk.dataset.mChk] = chk.checked;
+        syncUi();
+      }
+    });
+
+    document.getElementById("mobileTray").addEventListener("input", (e) => {
+      if (e.target.id === "mGrayRange") {
+        state.grayPct = Number(e.target.value);
+        renderPreview();
+        saveState();
+        document.getElementById("grayInput").value = state.grayPct;
+        document.getElementById("grayLabel").textContent = `${state.grayPct}%`;
+        const valSpan = document.querySelector("#mobileTray .field-value");
+        if (valSpan) valSpan.textContent = `${state.grayPct}%`;
+        const grayPill = document.querySelector('.pill[data-tab="gray"] .pill-v');
+        if (grayPill) grayPill.textContent = `${state.grayPct}%`;
+      }
+    });
+
+    document.getElementById("mobileDownloadBtn").addEventListener("click", () => {
+      document.getElementById("downloadBtn").click();
+    });
+
+    document.getElementById("mobileShareBtn").addEventListener("click", async () => {
+      const bytes = buildPdfBytes();
+      const filename = `grid_${state.format.toLowerCase()}_${state.xHeight}mm_${state.ratio.replace(/:/g, "-")}_${state.slantDeg}deg.pdf`;
+      const file = new File([bytes], filename, { type: "application/pdf" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: "Сетка для каллиграфии" });
+          return;
+        } catch (_) {}
+      }
+      document.getElementById("printBtn").click();
+    });
+
+    document.getElementById("previewSvg").addEventListener("click", () => {
+      if (window.innerWidth > 860) return;
+      if (activeMobileTab) {
+        activeMobileTab = null;
+        renderMobileDock();
+      } else {
+        state.zoom = state.zoom === "page" ? "row" : "page";
+        syncUi();
+      }
+    });
+
+    const _origSyncUi = syncUi;
+    syncUi = function () {
+      _origSyncUi();
+      renderMobileDock();
+    };
+
+    syncUi();
+  </script>
+</body>
+</html>
